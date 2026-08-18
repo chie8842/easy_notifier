@@ -3,6 +3,7 @@ import functools
 import urllib3
 import sys
 import os
+import csv
 from datetime import datetime
 import slackweb
 import smtplib
@@ -239,6 +240,48 @@ def _gmail_send(from_address, from_password, to_address, msg):
         print('Your Gmail setting is not valid')
         pass
 
+def _notify_csv(
+        csv_file_name,
+        instance_name,
+        process_name,
+        result,
+        start_time,
+        finish_time,
+        status):
+    """_notify_csv
+    Record process information in a CSV file.
+    Useful for multi-stage processing.
+    The status of each stage is appended to the CSV file in execution order.
+
+    :param csv_file_name:
+    :param instance_name:
+    :param process_name:
+    :param result:
+    :param start_time:
+    :param finish_time:
+    :param status:
+    """
+    is_new_file = not os.path.exists(csv_file_name)
+    with open(csv_file_name, 'a', newline='') as f:
+        writer = csv.writer(f)
+        if is_new_file:
+            writer.writerow([
+                'instance_name',
+                'process_name',
+                'start_time',
+                'finish_time',
+                'status',
+                'result',
+            ])
+        writer.writerow([
+            instance_name,
+            process_name,
+            start_time,
+            finish_time,
+            status,
+            result,
+        ])
+
 def easy_notifier(easy_notifier_cfg='config.ini'):
     def _easy_notifier(func):
         @functools.wraps(func)
@@ -258,6 +301,8 @@ def easy_notifier(easy_notifier_cfg='config.ini'):
             notify_mac = config.getboolean('notify_mac')
             notify_gmail = config.getboolean('notify_gmail')
             process_name = _set_process_name(func, config['process_name'])
+            notify_csv = config.getboolean('notify_csv', False)
+            csv_file_name = config.get('csv_file_name', 'process_log.csv')
 
             if notify_mac and os.uname()[0] != 'Darwin':
                 print('notify_mac parameter is variable at only MacOSX')
@@ -315,6 +360,16 @@ def easy_notifier(easy_notifier_cfg='config.ini'):
             if notify_mac and os.uname()[0] == 'Darwin':
                 _notify_mac(
                         contents,
+                        status)
+
+            if notify_csv:
+                _notify_csv(
+                        csv_file_name,
+                        instance_name,
+                        process_name,
+                        result,
+                        start_time,
+                        finish_time,
                         status)
 
             return result
