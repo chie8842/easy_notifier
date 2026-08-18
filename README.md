@@ -76,6 +76,15 @@ Notify from your gmail address to any other email address.
 It is needed to go to this link and select Turn On when you first use with your gmail account.  
 https://www.google.com/settings/security/lesssecureapps
 
+* notify_csv
+Record process information to a CSV file when this parameter is true/yes.
+This is useful for multi-stage processing.
+The status of each stage is appended to the CSV file in execution order.
+
+* csv_file_name
+Set the file name of the CSV file when you set notify_csv on.
+If you don't set this parameter, `process_log.csv` is used.
+
 * incoming_webhook  
 Set your incoming webhook of Slack here whe you set notify_slack on.
 
@@ -103,6 +112,8 @@ incomming_webhook_url = https://hooks.slack.com/services/aaa/bbb
 slack_id = chie-hayashida
 process_name = test
 channel = chie_test
+notify_csv = true
+csv_file_name = process_log.csv
 ```
 
 ## Notification Result Sample
